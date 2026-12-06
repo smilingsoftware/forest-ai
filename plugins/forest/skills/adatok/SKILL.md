@@ -83,7 +83,6 @@ Every query must have all of these:
   (except the name lookup in step 2).
 - Fully qualified names: `` `forestcrm-report-data.public.<view>` ``.
 - Only the columns you need. No `SELECT *`.
-- No `authorized_emails` anywhere in the output. It is the access-control column.
 - Aggregation in SQL (`COUNT`, `SUM`, `GROUP BY`) instead of fetching rows to count them yourself.
   The tool returns at most 3,000 rows.
 - A `LIMIT` on queries that list individual records (default 50). If the limit cuts the result,
@@ -135,9 +134,14 @@ Snapshot from 2026-11-17, across all tenants. Before filtering on other values, 
 
 ## Data freshness
 
-The views hold the state at the **end of the previous day**. They refresh daily, and operations
-monitors failures. Do not warn about staleness. If the user asks about today's changes, explain
-that today's data appears tomorrow.
+The views show the current data: a record saved in Forest appears within a few seconds. Do not
+warn about staleness. Exceptions:
+
+- A renamed user, product, status or category keeps its old name on existing records until the
+  nightly refresh (around 5:00 in the morning).
+- The demo tenants 1 and 101 refresh only at night.
+
+If the user says a change made a moment ago is missing, ask them to try again in a minute.
 
 ## When a query fails
 
